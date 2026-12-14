@@ -579,6 +579,25 @@ var wp_ajax = {"ajaxurl":"https://www.melrobbins.com/wp-admin/admin-ajax.php","f
 </header>
 
     <main id="content" class="flex flex-col flex-1 " tabindex="-1">
+<style id="mr-media-style">
+.mr-episode-media{max-width:840px;margin:24px auto;padding:0 20px;font-family:inherit}
+.mr-audio-box{background:var(--mr-ink,#212322);border-radius:16px;padding:20px 22px;color:#fff;margin-bottom:20px}
+.mr-audio-box .mr-audio-title{font-size:15px;font-weight:700;margin-bottom:12px;opacity:.95}
+.mr-audio-box audio{width:100%;height:44px;display:block}
+.mr-transcript{background:#faf8f2;border:1px solid #e8e3d5;border-radius:14px;padding:0 20px;margin-bottom:20px}
+.mr-transcript summary{cursor:pointer;padding:18px 0;font-weight:700;font-size:16px;color:#212322;list-style:none;display:flex;align-items:center;gap:8px}
+.mr-transcript summary::-webkit-details-marker{display:none}
+.mr-transcript summary:before{content:'\25B8';color:#d9a400;transition:transform .2s}
+.mr-transcript[open] summary:before{transform:rotate(90deg)}
+.mr-tr-body{max-height:560px;overflow:auto;padding-bottom:18px;line-height:1.75;font-size:15px;color:#2a2a28}
+.mr-tr-line{margin:0 0 14px}
+.mr-tr-ts{color:#c07a00;font-weight:600;font-variant-numeric:tabular-nums;margin-right:8px}
+.mr-tr-sp{color:#8a6d1f;font-weight:600;font-style:italic}
+.mr-tr-note{color:#888;font-size:13px;font-style:italic;padding:6px 0}
+@media(max-width:600px){.mr-episode-media{padding:0 14px}.mr-tr-body{font-size:14px}}
+</style>
+<section class="mr-episode-media" data-mr-transcript><div class="mr-audio-box"><div class="mr-audio-label" data-mr-lang="en">▶ Listen to this episode</div><div class="mr-audio-label" data-mr-lang="zh">▶ 收听本期节目</div><audio controls preload="none" src="https://stitcher.simplecastaudio.com/b9de9f5f-6dab-4833-b4c2-05f1d28dd998/episodes/42e3568f-8341-4261-a608-fcb3d0d1430e/audio/128/default.mp3"></audio></div><div class="mr-transcript"><div class="mr-tr-note" data-mr-lang="en">Transcript is not yet available for this episode.</div><div class="mr-tr-note" data-mr-lang="zh">本期暂无逐字稿。</div></div></section>
+
       
 	<div>
 

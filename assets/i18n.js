@@ -19,6 +19,8 @@
         var t = p.tagName;
         if (t === 'SCRIPT' || t === 'STYLE' || t === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
         if (p.closest && p.closest('#mr-lang-switch')) return NodeFilter.FILTER_REJECT;
+        // transcript blocks handle their own EN/ZH switch via display, skip dict replacement
+        if (p.closest && p.closest('[data-mr-transcript]')) return NodeFilter.FILTER_REJECT;
         if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
@@ -79,6 +81,15 @@
       document.title = t;
     } else {
       document.title = window.__mrOrigTitle;
+    }
+    // transcript blocks: show the matching language version, hide the other
+    var trBlocks = document.querySelectorAll('[data-mr-transcript]');
+    for (var ti = 0; ti < trBlocks.length; ti++) {
+      var parts = trBlocks[ti].querySelectorAll('[data-mr-lang]');
+      for (var pi = 0; pi < parts.length; pi++) {
+        var partLang = parts[pi].getAttribute('data-mr-lang');
+        parts[pi].style.display = (partLang === lang) ? '' : 'none';
+      }
     }
     try { localStorage.setItem('mr_lang', lang); } catch (e) {}
     var btns = document.querySelectorAll('#mr-lang-switch button');
