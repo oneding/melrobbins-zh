@@ -1,0 +1,10 @@
+# Images are hosted on Supabase Storage (bucket: melrobbins), not in git.
+wp-content/uploads/
+
+# Build scripts, raw crawl data, translation cache, screenshots & logs.
+_build/
+
+# Local OS / editor noise
+.DS_Store
+Thumbs.db
+*.log

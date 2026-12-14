@@ -1,0 +1,1 @@
+class s{constructor(t){this.connect(),this.element=t,this.state=!1}connect(){document.addEventListener("keydown",t=>this.toggle(t))}toggle(t){t.key==="0"&&(this.state=!this.state,this.element.dataset.visible=this.state)}}export{s as default};

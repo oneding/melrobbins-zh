@@ -1,0 +1,162 @@
+/* Shared EN/中文 switch for the Mel Robbins static clone. */
+(function () {
+  var DICT = window.MR_I18N_DICT || {};
+  var EXISTING = {};
+  (window.MR_EXISTING_PATHS || []).forEach(function (p) { EXISTING[p] = 1; });
+  var origText = new WeakMap();
+  var origAttr = new WeakMap();
+  var ATTRS = ['aria-label', 'placeholder', 'alt', 'title', 'content'];
+  var lang = 'en';
+  try { lang = localStorage.getItem('mr_lang') || 'en'; } catch (e) {}
+
+  function tr(s) { return Object.prototype.hasOwnProperty.call(DICT, s) ? DICT[s] : null; }
+
+  function walkText(root, cb) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        var t = p.tagName;
+        if (t === 'SCRIPT' || t === 'STYLE' || t === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
+        if (p.closest && p.closest('#mr-lang-switch')) return NodeFilter.FILTER_REJECT;
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var n;
+    while ((n = w.nextNode())) cb(n);
+  }
+
+  function apply() {
+    walkText(document.body, function (n) {
+      if (!origText.has(n)) origText.set(n, n.nodeValue);
+      var orig = origText.get(n);
+      var key = orig.trim();
+      var val = orig;
+      if (lang === 'zh') {
+        var zh = tr(key);
+        if (zh !== null) {
+          var lead = (orig.match(/^\s*/) || [''])[0];
+          var trail = (orig.match(/\s*$/) || [''])[0];
+          val = lead + zh + trail;
+        }
+      }
+      if (n.nodeValue !== val) n.nodeValue = val;
+    });
+    var els = document.querySelectorAll('body *');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && el.closest('#mr-lang-switch')) continue;
+      if (!origAttr.has(el)) origAttr.set(el, {});
+      var store = origAttr.get(el);
+      for (var j = 0; j < ATTRS.length; j++) {
+        var a = ATTRS[j];
+        if (!el.hasAttribute(a)) continue;
+        if (!(a in store)) store[a] = el.getAttribute(a);
+        var origin = store[a];
+        if (lang === 'zh') {
+          var z = tr(origin.trim());
+          if (z !== null && el.getAttribute(a) !== z) el.setAttribute(a, z);
+        } else if (el.getAttribute(a) !== origin) {
+          el.setAttribute(a, origin);
+        }
+      }
+    }
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+    // translate document title with a small, safe phrase map only
+    if (!window.__mrOrigTitle) window.__mrOrigTitle = document.title;
+    if (lang === 'zh') {
+      var t = window.__mrOrigTitle;
+      // brand + book title only; keep episode/article titles in original language
+      t = t.split('The Let Them Theory').join('\u300a\u968f\u5b83\u53bb\u5427\u300b\u7406\u8bba')
+           .split('Mel Robbins').join('\u6885\u5c14\u00b7\u7f57\u5bbe\u65af');
+      // short topic pages: "Anxiety - 梅尔·罗宾斯" -> translate the leading topic word
+      var topicWords = { 'Anxiety': '\u7126\u8651', 'Confidence': '\u81ea\u4fe1', 'Habits': '\u4e60\u60ef',
+        'Health': '\u5065\u5eb7', 'Happiness': '\u5e78\u798f', 'Motivation': '\u52a8\u529b',
+        'Relationships': '\u4eba\u9645\u5173\u7cfb' };
+      var first = t.split(' ')[0];
+      if (topicWords[first]) t = topicWords[first] + t.slice(first.length);
+      document.title = t;
+    } else {
+      document.title = window.__mrOrigTitle;
+    }
+    try { localStorage.setItem('mr_lang', lang); } catch (e) {}
+    var btns = document.querySelectorAll('#mr-lang-switch button');
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].classList.toggle('active', btns[k].getAttribute('data-lang') === lang);
+    }
+  }
+
+  // This clone includes the crawled pages. Only intercept internal links whose
+  // target page was NOT crawled, so real navigation works and dead links don't 404.
+  function guardLinks() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a') : null;
+      if (!a) return;
+      var href = a.getAttribute('href');
+      if (!href) return;
+      if (/^(https?:)?\/\//.test(href) || href.charAt(0) === '#') return;
+      // resolve href to an absolute path
+      var tmp = document.createElement('a');
+      tmp.href = href;
+      var path = tmp.pathname;
+      if (!path.endsWith('/')) path += '/';
+      if (EXISTING[path]) return; // real page exists -> allow navigation
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, true);
+  }
+
+  // Some images are injected at runtime by the theme JS as absolute URLs
+  // pointing to the origin (often http://, which the static crawler missed).
+  // Rewrite them to local relative paths so they load from the clone.
+  // Map a single asset path to its hosted URL: uploads images -> Supabase,
+  // other assets -> local relative path from MR_BASE.
+  function mapAsset(p) {
+    var m = p.match(/(?:https?:\/\/www\.melrobbins\.com\/|\/|\.\.\/)*?(wp-content\/uploads\/[^\s]+)$/);
+    if (m && window.MR_IMG_BASE) return window.MR_IMG_BASE + m[1].slice('wp-content/uploads/'.length);
+    // strip origin / leading slashes for non-upload assets
+    var base = window.MR_BASE || '';
+    return p.replace(/^(?:https?:\/\/www\.melrobbins\.com\/|\/+|\.\.\/)+/, base);
+  }
+  function rewriteSrcset(v) {
+    // srcset entries: "url 300w, url2 600w" -- rewrite each URL, keep descriptors
+    return v.split(',').map(function (part) {
+      var mm = part.match(/^(\s*)(\S+)(.*)$/);
+      if (!mm) return part;
+      return mm[1] + mapAsset(mm[2]) + mm[3];
+    }).join(',');
+  }
+  function fixRuntimeImages() {
+    var imgs = document.querySelectorAll('img[src], img[srcset], source[srcset]');
+    for (var i = 0; i < imgs.length; i++) {
+      var el = imgs[i];
+      var v = el.getAttribute('src');
+      if (v) { var nv = mapAsset(v); if (nv !== v) el.setAttribute('src', nv); }
+      var ss = el.getAttribute('srcset');
+      if (ss) { var ns = rewriteSrcset(ss); if (ns !== ss) el.setAttribute('srcset', ns); }
+    }
+  }
+
+  function init() {
+    var sw = document.getElementById('mr-lang-switch');
+    if (sw) {
+      var btns = sw.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          lang = this.getAttribute('data-lang');
+          apply();
+        });
+      }
+    }
+    guardLinks();
+    fixRuntimeImages();
+    apply();
+    setTimeout(function () { fixRuntimeImages(); apply(); }, 400);
+    setTimeout(function () { fixRuntimeImages(); apply(); }, 1500);
+    setTimeout(fixRuntimeImages, 3000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

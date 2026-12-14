@@ -1,0 +1,1 @@
+const n=t=>{const e=`; ${document.cookie}`.split(`; ${t}=`);return e.length===2?e.pop().split(";").shift():null},l=(t,s,e=null)=>{let i="";if(e){const o=new Date;o.setTime(o.getTime()+e*24*60*60*1e3),i=`; expires=${o.toUTCString()}`}document.cookie=`${t}=${s}${i}; path=/`};export{n as g,l as s};
