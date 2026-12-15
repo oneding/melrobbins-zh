@@ -668,14 +668,18 @@ var wp_ajax = {"ajaxurl":"https://www.melrobbins.com/wp-admin/admin-ajax.php","f
     var blob=new Blob(['\ufeff'+txt],{type:'text/markdown;charset=utf-8'});
     var url=URL.createObjectURL(blob);
     var inFrame=(window.self!==window.top);
+    function anchorDownload(){
+      var a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);URL.revokeObjectURL(url);},8000);
+    }
     setTimeout(function(){
       if(inFrame){
-        var w=window.open(url,'_blank');
-        if(!w){ /* popup blocked: copy already available via Copy button */ }
+        var w=null;
+        try{w=window.open(url,'_blank');}catch(e){}
+        if(!w){ anchorDownload(); }  // popup blocked -> still try direct download
       }else{
-        var a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';
-        document.body.appendChild(a);a.click();
-        setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},8000);
+        anchorDownload();
       }
     },0);
   }
@@ -4972,7 +4976,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
   <button type="button" data-lang="zh">中文</button>
 </div>
 
-<div id="mr-version" title="Build version / 版本">v6 · 12-15 09:44</div>
+<div id="mr-version" title="Build version / 版本">v7 · 12-15 09:48</div>
 <script>window.MR_BASE="../../";window.MR_IMG_BASE="https://supabase.oneding.tech/storage/v1/object/public/melrobbins/";</script>
 <script src="../../assets/i18n-dict.js"></script>
 <script src="../../assets/i18n.js"></script>
