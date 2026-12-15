@@ -107,6 +107,11 @@
       var href = a.getAttribute('href');
       if (!href) return;
       if (/^(https?:)?\/\//.test(href) || href.charAt(0) === '#') return;
+      // Never intercept file downloads or non-navigational schemes (blob:/data:/mailto:/tel:).
+      // Previously a[download] with a blob: href got preventDefault()'d here, which
+      // silently cancelled the browser download for transcript .md export.
+      if (a.hasAttribute('download')) return;
+      if (/^(blob|data|mailto|tel|javascript):/i.test(href)) return;
       // resolve href to an absolute path
       var tmp = document.createElement('a');
       tmp.href = href;

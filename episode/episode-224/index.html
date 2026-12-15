@@ -597,7 +597,7 @@ var wp_ajax = {"ajaxurl":"https://www.melrobbins.com/wp-admin/admin-ajax.php","f
 .mr-tr-sp{color:#8a6d1f;font-weight:600;font-style:italic}
 .mr-tr-note{color:#888;font-size:13px;font-style:italic;padding:6px 0}
 .mr-tr-actions{margin-left:auto;display:flex;gap:6px;align-items:center}
-.mr-tr-btn{cursor:pointer;border:1px solid #ded7c4;background:#fff;color:#5a4a1f;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;line-height:1;transition:background .15s,border-color .15s}
+.mr-tr-btn{cursor:pointer;border:1px solid #ded7c4;background:#fff;color:#5a4a1f;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;line-height:1;transition:background .15s,border-color .15s;text-decoration:none;display:inline-block}
 .mr-tr-btn:hover{background:#fff8e1;border-color:#d9a400}
 .mr-tr-btn.done{background:#fce500;border-color:#d9a400;color:#212322}
 @media(max-width:600px){.mr-episode-media{padding:0 14px}.mr-tr-body{font-size:14px}.mr-tr-btn{padding:5px 8px;font-size:11px}}
@@ -686,10 +686,16 @@ var wp_ajax = {"ajaxurl":"https://www.melrobbins.com/wp-admin/admin-ajax.php","f
   document.addEventListener('click',function(e){
     var btn=e.target.closest?e.target.closest('.mr-tr-btn'):null;
     if(!btn)return;
+    var act=att(btn,'data-mr-act');
+    // Download is a real <a href="...md" download> to a static Markdown file:
+    // let the browser handle the navigation natively (no blob:, no preventDefault).
+    if(act==='download'&&btn.tagName==='A'&&btn.getAttribute('href')){
+      flash(btn,'Downloaded','\u5df2\u4e0b\u8f7d');
+      return;
+    }
     e.preventDefault();e.stopPropagation();
     var md=mdFor(btn);
     if(!md)return;
-    var act=att(btn,'data-mr-act');
     if(act==='copy')copyText(md,btn);
     else if(act==='download')download(md,btn);
   },true);
@@ -1846,7 +1852,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
   <button type="button" data-lang="zh">中文</button>
 </div>
 
-<div id="mr-version" title="Build version / 版本">v12 · 12-15 15:06</div>
+<div id="mr-version" title="Build version / 版本">v13 · 12-15 15:30</div>
 <script>window.MR_BASE="../../";window.MR_IMG_BASE="https://supabase.oneding.tech/storage/v1/object/public/melrobbins/";</script>
 <script>window.MR_SIGNUP_CFG={"url": "https://supabase.oneding.tech", "anonKey": "sb_publishable_LT7g0N2bx4cyLJIf0MVa_S_CM7snM53", "table": "mr_signups"};</script>
 <script src="../../assets/i18n-dict.js"></script>
