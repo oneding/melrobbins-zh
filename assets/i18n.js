@@ -149,6 +149,53 @@
     }
   }
 
+  // Translate text injected AFTER load (Algolia InstantSearch podcast cards).
+  // apply() only walks the DOM once; cards fetched from Algolia appear later.
+  var translating = false;
+  function translateNewNode(node) {
+    if (lang !== 'zh' || translating) return;
+    if (!node || !node.nodeType) return;
+    var texts = [];
+    if (node.nodeType === 3) texts.push(node);
+    else if (node.querySelectorAll) {
+      var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          var p = n.parentElement;
+          if (!p || !n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          if (p.closest && (p.closest('#mr-lang-switch') || p.closest('[data-mr-transcript]'))) return NodeFilter.FILTER_REJECT;
+          if (['SCRIPT', 'STYLE', 'NOSCRIPT'].indexOf(p.tagName) >= 0) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var n; while ((n = w.nextNode())) texts.push(n);
+    }
+    if (!texts.length) return;
+    translating = true;
+    for (var i = 0; i < texts.length; i++) {
+      var tn = texts[i];
+      if (!origText.has(tn)) origText.set(tn, tn.nodeValue);
+      var orig = origText.get(tn);
+      var zh = tr(orig.trim());
+      if (zh !== null) {
+        var lead = (orig.match(/^\s*/) || [''])[0], trail = (orig.match(/\s*$/) || [''])[0];
+        var val = lead + zh + trail;
+        if (tn.nodeValue !== val) tn.nodeValue = val;
+      }
+    }
+    translating = false;
+  }
+  function observeDynamic() {
+    if (!window.MutationObserver) return;
+    var mo = new MutationObserver(function (muts) {
+      if (lang !== 'zh' || translating) return;
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) translateNewNode(added[j]);
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+
   function init() {
     var sw = document.getElementById('mr-lang-switch');
     if (sw) {
@@ -162,6 +209,7 @@
     }
     guardLinks();
     fixRuntimeImages();
+    observeDynamic();
     apply();
     setTimeout(function () { fixRuntimeImages(); apply(); }, 400);
     setTimeout(function () { fixRuntimeImages(); apply(); }, 1500);
