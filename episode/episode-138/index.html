@@ -140,6 +140,8 @@ var wp_ajax = {"ajaxurl":"https://www.melrobbins.com/wp-admin/admin-ajax.php","f
 #mr-lang-switch button.active{background:var(--mr-y);color:var(--mr-ink)}
 #mr-lang-switch button.active:hover{color:var(--mr-ink)}
 @media(max-width:600px){#mr-lang-switch{right:14px;top:14px}#mr-lang-switch button{padding:7px 10px;font-size:12px}}
+#mr-version{position:fixed;right:22px;bottom:10px;z-index:2147483646;padding:4px 10px;background:rgba(33,35,34,.82);color:var(--mr-y);border-radius:999px;font:600 11px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.03em;box-shadow:0 4px 14px rgba(0,0,0,.22);user-select:none;pointer-events:none}
+@media(max-width:600px){#mr-version{right:14px;bottom:8px;font-size:10px;padding:3px 8px}}
 </style>
 
 </head>
@@ -3370,6 +3372,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
   <button type="button" data-lang="zh">中文</button>
 </div>
 
+<div id="mr-version" title="Build version / 版本">v2 · 12-15 09:18</div>
 <script>window.MR_BASE="../../";window.MR_IMG_BASE="https://supabase.oneding.tech/storage/v1/object/public/melrobbins/";</script>
 <script src="../../assets/i18n-dict.js"></script>
 <script src="../../assets/i18n.js"></script>
