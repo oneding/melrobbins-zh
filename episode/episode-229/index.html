@@ -5392,7 +5392,7 @@ var wp_ajax = {"ajaxurl":"https://www.melrobbins.com/wp-admin/admin-ajax.php","f
 </div>
       
               <div data-button-color="button-black">
-          <form class="mr-newsletter" onsubmit="return false" style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" placeholder="Email" aria-label="Email" style="padding:12px 14px;border:1px solid #ccc;border-radius:4px;flex:1;min-width:180px"><button type="submit" style="padding:12px 20px;background:#212322;color:#fff;border:0;border-radius:4px;cursor:pointer">Subscribe</button></form>
+          <form class="mr-newsletter mr-signup" data-mr-signup data-source="home_footer" onsubmit="return false" style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" data-mr-email placeholder="Email" aria-label="Email" style="padding:12px 14px;border:1px solid #ccc;border-radius:4px;flex:1;min-width:180px"><button type="submit" style="padding:12px 20px;background:#212322;color:#fff;border:0;border-radius:4px;cursor:pointer">Subscribe</button><div data-mr-msg style="flex-basis:100%"></div></form>
         </div>
       
           </div>
@@ -6091,7 +6091,7 @@ var wp_ajax = {"ajaxurl":"https://www.melrobbins.com/wp-admin/admin-ajax.php","f
 
       <div data-site-popup="newsletter" data-post-id="3499" data-visible="false" class="hidden data-[visible=true]:block group/popup"></div>
 
-          <div data-popup-form class="hidden" aria-hidden="true"><form class="mr-newsletter" onsubmit="return false" style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" placeholder="Email" aria-label="Email" style="padding:12px 14px;border:1px solid #ccc;border-radius:4px;flex:1;min-width:180px"><button type="submit" style="padding:12px 20px;background:#212322;color:#fff;border:0;border-radius:4px;cursor:pointer">Subscribe</button></form></div>
+          <div data-popup-form class="hidden" aria-hidden="true"><form class="mr-newsletter mr-signup" data-mr-signup data-source="home_footer" onsubmit="return false" style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" data-mr-email placeholder="Email" aria-label="Email" style="padding:12px 14px;border:1px solid #ccc;border-radius:4px;flex:1;min-width:180px"><button type="submit" style="padding:12px 20px;background:#212322;color:#fff;border:0;border-radius:4px;cursor:pointer">Subscribe</button><div data-mr-msg style="flex-basis:100%"></div></form></div>
       
   <script type="speculationrules">
 {"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","https://supabase.oneding.tech/storage/v1/object/public/melrobbins/*","../../wp-content/*","../../wp-content/plugins/*","../../wp-content/themes/mel-robbins/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
@@ -6120,10 +6120,12 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
   <button type="button" data-lang="zh">中文</button>
 </div>
 
-<div id="mr-version" title="Build version / 版本">v10 · 12-15 10:52</div>
+<div id="mr-version" title="Build version / 版本">v12 · 12-15 15:06</div>
 <script>window.MR_BASE="../../";window.MR_IMG_BASE="https://supabase.oneding.tech/storage/v1/object/public/melrobbins/";</script>
+<script>window.MR_SIGNUP_CFG={"url": "https://supabase.oneding.tech", "anonKey": "sb_publishable_LT7g0N2bx4cyLJIf0MVa_S_CM7snM53", "table": "mr_signups"};</script>
 <script src="../../assets/i18n-dict.js"></script>
 <script src="../../assets/i18n.js"></script>
+<script src="../../assets/signup.js"></script>
 </body>
 
 </html>
