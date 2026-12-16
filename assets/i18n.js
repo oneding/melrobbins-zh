@@ -100,12 +100,32 @@
 
   // This clone includes the crawled pages. Only intercept internal links whose
   // target page was NOT crawled, so real navigation works and dead links don't 404.
+  // Algolia cards can carry absolute official URLs like
+  // https://www.melrobbins.com/episode/episode-469/ -- turn those into站内
+  // relative links so navigation never leaves the clone.
+  function localEpisodeHref(href) {
+    if (!href) return null;
+    var m = href.match(/^https?:\/\/(?:www\.)?melrobbins\.com(\/episode\/[^?#]*(?:[?#].*)?)$/i);
+    if (!m) return null;
+    var base = window.MR_BASE || '/';
+    return base + m[1].replace(/^\/+/, '');
+  }
+  function fixRuntimeLinks() {
+    var as = document.querySelectorAll('a[href]');
+    for (var i = 0; i < as.length; i++) {
+      var h = as[i].getAttribute('href');
+      var local = localEpisodeHref(h);
+      if (local && local !== h) as[i].setAttribute('href', local);
+    }
+  }
   function guardLinks() {
     document.addEventListener('click', function (e) {
       var a = e.target.closest ? e.target.closest('a') : null;
       if (!a) return;
       var href = a.getAttribute('href');
       if (!href) return;
+      var local = localEpisodeHref(href);
+      if (local) { a.setAttribute('href', local); href = local; }
       if (/^(https?:)?\/\//.test(href) || href.charAt(0) === '#') return;
       // Never intercept file downloads or non-navigational schemes (blob:/data:/mailto:/tel:).
       // Previously a[download] with a blob: href got preventDefault()'d here, which
@@ -214,11 +234,12 @@
     }
     guardLinks();
     fixRuntimeImages();
+    fixRuntimeLinks();
     observeDynamic();
     apply();
-    setTimeout(function () { fixRuntimeImages(); apply(); }, 400);
-    setTimeout(function () { fixRuntimeImages(); apply(); }, 1500);
-    setTimeout(fixRuntimeImages, 3000);
+    setTimeout(function () { fixRuntimeImages(); fixRuntimeLinks(); apply(); }, 400);
+    setTimeout(function () { fixRuntimeImages(); fixRuntimeLinks(); apply(); }, 1500);
+    setTimeout(function () { fixRuntimeImages(); fixRuntimeLinks(); }, 3000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
