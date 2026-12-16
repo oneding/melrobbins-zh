@@ -9,7 +9,24 @@
   var lang = 'en';
   try { lang = localStorage.getItem('mr_lang') || 'en'; } catch (e) {}
 
-  function tr(s) { return Object.prototype.hasOwnProperty.call(DICT, s) ? DICT[s] : null; }
+  // Episode-number labels on podcast cards come in several formats
+  // ("Episode #463", "Episode: 462", "Episode 235") and the translation cache
+  // has missing and even misaligned entries for them (e.g. "Episode #138" ->
+  // "第19集"). Normalize every *pure* episode-number label to one form: 第N集.
+  // Titles carrying a guest ("Episode #275 | Dr. ...") won't match and keep
+  // their full dictionary translation.
+  var EPISODE_NUM_RE = /^episode\s*[:#]?\s*(\d{1,4})\s*$/i;
+  function tr(s) {
+    var em = s.match(EPISODE_NUM_RE);
+    if (em) return '\u7b2c' + parseInt(em[1], 10) + '\u96c6';
+    if (Object.prototype.hasOwnProperty.call(DICT, s)) return DICT[s];
+    // Algolia injects titles with long whitespace runs, e.g.
+    // "Episode #468        |      David Kessler" -- collapse spaces so the
+    // normalized key matches the dictionary entry.
+    var collapsed = s.replace(/\s+/g, ' ').trim();
+    if (collapsed !== s && Object.prototype.hasOwnProperty.call(DICT, collapsed)) return DICT[collapsed];
+    return null;
+  }
 
   function walkText(root, cb) {
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
