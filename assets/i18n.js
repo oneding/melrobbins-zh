@@ -212,6 +212,9 @@
   function observeDynamic() {
     if (!window.MutationObserver) return;
     var mo = new MutationObserver(function (muts) {
+      // Algolia cards may arrive later than the startup timers; rewrite their
+      // absolute official links as soon as they are inserted into the DOM.
+      fixRuntimeLinks();
       if (lang !== 'zh' || translating) return;
       for (var i = 0; i < muts.length; i++) {
         var added = muts[i].addedNodes;
