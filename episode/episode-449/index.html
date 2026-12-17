@@ -582,29 +582,70 @@ var wp_ajax = {"ajaxurl":"https://www.melrobbins.com/wp-admin/admin-ajax.php","f
 
     <main id="content" class="flex flex-col flex-1 " tabindex="-1">
 <style id="mr-media-style">
-.mr-episode-media{max-width:840px;margin:120px auto 24px;padding:0 20px;font-family:inherit;position:relative;z-index:1}
-.mr-audio-box{background:var(--mr-ink,#212322);border-radius:16px;padding:20px 22px;color:#fff;margin-bottom:20px}
-.mr-audio-box .mr-audio-title{font-size:15px;font-weight:700;margin-bottom:12px;opacity:.95}
-.mr-audio-box audio{width:100%;height:44px;display:block}
-.mr-transcript{background:#faf8f2;border:1px solid #e8e3d5;border-radius:14px;padding:0 20px;margin-bottom:20px}
-.mr-transcript summary{cursor:pointer;padding:18px 0;font-weight:700;font-size:16px;color:#212322;list-style:none;display:flex;align-items:center;gap:8px}
+/* Full-bleed media block: width:100% is required because <main> is a flex
+   column, where a flex item with auto margins would otherwise shrink-to-fit. */
+.mr-episode-media{width:100%;max-width:none;margin:0;box-sizing:border-box;padding:calc(var(--nav-height,112px) + 22px) var(--grid-margin,2rem) 30px;font-family:inherit;position:relative;z-index:1;background:#fff}
+.mr-audio-box{background:#212322;border-radius:16px;padding:18px 24px 22px;color:#fff;margin-bottom:18px}
+.mr-audio-label{color:#fce500;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.mr-audio-box audio{width:100%;height:46px;display:block}
+.mr-transcript{background:#f4f4ee;border:1px solid #e3dfd2;border-radius:16px;padding:0 24px;margin-bottom:0}
+.mr-transcript summary{cursor:pointer;padding:20px 0;font-weight:600;font-size:17px;letter-spacing:-.01em;color:#212322;list-style:none;display:flex;align-items:center;gap:8px}
 .mr-transcript summary::-webkit-details-marker{display:none}
-.mr-transcript summary:before{content:'\25B8';color:#d9a400;transition:transform .2s}
+.mr-transcript summary:before{content:'\25B8';color:#212322;transition:transform .2s}
 .mr-transcript[open] summary:before{transform:rotate(90deg)}
-.mr-tr-body{max-height:560px;overflow:auto;padding-bottom:18px;line-height:1.75;font-size:15px;color:#2a2a28}
-.mr-tr-line{margin:0 0 14px}
-.mr-tr-ts{color:#c07a00;font-weight:600;font-variant-numeric:tabular-nums;margin-right:8px}
-.mr-tr-sp{color:#8a6d1f;font-weight:600;font-style:italic}
-.mr-tr-note{color:#888;font-size:13px;font-style:italic;padding:6px 0}
-.mr-tr-actions{margin-left:auto;display:flex;gap:6px;align-items:center}
-.mr-tr-btn{cursor:pointer;border:1px solid #ded7c4;background:#fff;color:#5a4a1f;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;line-height:1;transition:background .15s,border-color .15s;text-decoration:none;display:inline-block}
-.mr-tr-btn:hover{background:#fff8e1;border-color:#d9a400}
-.mr-tr-btn.done{background:#fce500;border-color:#d9a400;color:#212322}
-@media(max-width:600px){.mr-episode-media{padding:0 14px}.mr-tr-body{font-size:14px}.mr-tr-btn{padding:5px 8px;font-size:11px}}
+.mr-tr-body{max-height:620px;overflow:auto;padding:20px 2px 22px;line-height:1.8;font-size:16px;color:#212322;border-top:1px solid #e3dfd2}
+.mr-tr-line{margin:0 0 16px;font-size:inherit;line-height:inherit}
+.mr-tr-line:last-child{margin-bottom:0}
+.mr-tr-ts{color:#8a7a2e;font-weight:600;font-variant-numeric:tabular-nums;margin-right:8px;font-size:.88em}
+.mr-tr-sp{color:#6f6a55;font-weight:600;font-style:italic}
+.mr-tr-note{color:#6f6a55;font-size:14px;font-style:italic;padding:10px 0}
+.mr-tr-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.mr-tr-btn{cursor:pointer;border:1px solid #d9d4c3;background:#fff;color:#212322;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;letter-spacing:.01em;transition:background .15s,border-color .15s,color .15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.mr-tr-btn:hover{background:#fce500;border-color:#fce500;color:#212322}
+.mr-tr-btn.done{background:#fce500;border-color:#fce500;color:#212322}
+.mr-tr-fs{display:inline-flex;align-items:center;gap:2px;margin-right:4px;padding-right:10px;border-right:1px solid #ddd8c8}
+.mr-tr-fsbtn{width:32px;height:30px;padding:0;font-size:13px;font-weight:700}
+.mr-tr-fsval{min-width:40px;text-align:center;font-size:12px;font-weight:600;color:#6f6a55;font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+.mr-episode-media{padding:calc(var(--nav-height,68px) + 14px) var(--grid-margin,1rem) 22px}
+.mr-audio-box{padding:15px 16px 18px;border-radius:14px}
+.mr-audio-box audio{height:42px}
+.mr-transcript{padding:0 16px;border-radius:14px}
+.mr-tr-body{font-size:15px;padding:16px 0 18px}
+.mr-tr-btn{padding:7px 11px;font-size:12px}
+.mr-tr-fsval{display:none}
+.mr-tr-actions{gap:6px}
+.mr-tr-fs{margin-right:0;padding-right:6px}
+}
 </style>
 <section class="mr-episode-media" data-mr-transcript><div class="mr-audio-box"><div class="mr-audio-label" data-mr-lang="en">▶ Listen to this episode</div><div class="mr-audio-label" data-mr-lang="zh">▶ 收听本期节目</div><audio controls preload="metadata" src="https://stitcher.simplecastaudio.com/b9de9f5f-6dab-4833-b4c2-05f1d28dd998/episodes/9e4b2ad9-7a54-4689-ab5f-23c49cc8416c/audio/128/default.mp3"></audio></div><div class="mr-transcript"><div class="mr-tr-note" data-mr-lang="en">Transcript is not yet available for this episode.</div><div class="mr-tr-note" data-mr-lang="zh">本期暂无逐字稿。</div></div></section><script>
 (function(){
   function att(el,name){return el&&el.getAttribute(name)||'';}
+  // ---- transcript font size (user adjustable, remembered across pages) ----
+  var FS_KEY='mr_tr_fs', FS_DEF=16, FS_MIN=13, FS_MAX=28;
+  function fsRead(){
+    var v=0;
+    try{v=parseInt(localStorage.getItem(FS_KEY)||'',10);}catch(e){}
+    if(!(v>=FS_MIN&&v<=FS_MAX))v=FS_DEF;
+    return v;
+  }
+  function fsApply(v){
+    var bodies=document.querySelectorAll('.mr-tr-body');
+    for(var i=0;i<bodies.length;i++){bodies[i].style.fontSize=v+'px';}
+    var vals=document.querySelectorAll('.mr-tr-fsval');
+    for(var j=0;j<vals.length;j++){vals[j].textContent=v;}
+  }
+  function fsStep(d){
+    var v=fsRead()+d;
+    if(v<FS_MIN)v=FS_MIN;
+    if(v>FS_MAX)v=FS_MAX;
+    try{localStorage.setItem(FS_KEY,String(v));}catch(e){}
+    fsApply(v);
+  }
+  try{fsApply(fsRead());}catch(e){}
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',function(){try{fsApply(fsRead());}catch(e){}});
+  }
   function mdFor(btn){
     var box=btn.closest('.mr-transcript');
     var body=box?box.querySelector('[data-mr-lang="en"].mr-tr-body'):null;
@@ -691,6 +732,11 @@ var wp_ajax = {"ajaxurl":"https://www.melrobbins.com/wp-admin/admin-ajax.php","f
     // let the browser handle the navigation natively (no blob:, no preventDefault).
     if(act==='download'&&btn.tagName==='A'&&btn.getAttribute('href')){
       flash(btn,'Downloaded','\u5df2\u4e0b\u8f7d');
+      return;
+    }
+    if(act==='fs-dec'||act==='fs-inc'){
+      e.preventDefault();e.stopPropagation();
+      fsStep(act==='fs-inc'?1:-1);
       return;
     }
     e.preventDefault();e.stopPropagation();
@@ -1858,13 +1904,13 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
   <button type="button" data-lang="zh">中文</button>
 </div>
 
-<div id="mr-version" title="Build version / 版本">v42 · 12-17 15:48</div>
+<div id="mr-version" title="Build version / 版本">v43 · 12-17 16:26</div>
 <script>window.MR_BASE="../../";window.MR_IMG_BASE="https://supabase.oneding.tech/storage/v1/object/public/melrobbins/";</script>
 <script>window.MR_SIGNUP_CFG={"url": "https://supabase.oneding.tech", "anonKey": "sb_publishable_LT7g0N2bx4cyLJIf0MVa_S_CM7snM53", "table": "mr_signups"};</script>
-<script>window.MR_PAGE_DICT={"And you’ll discover why letting go of something can be the beginning of an entirely new chapter in your life.": "你还将发现，放手某件事，可能是开启全新人生篇章的开始。", ": Lingering feelings over daily stresses may impact long-term health": ": 日常压力带来的持续情绪可能影响长期健康", "This Simple Mindset Shift Will Change the Way You See Your Life": "这个简单的思维转变将改变你看待生活的方式", "The Most Eye-Opening Conversation on Marriage & Love You Will Ever Hear (From #1 Divorce Lawyer)": "关于婚姻与爱情最令人震撼的对话（来自#1离婚律师）", "You know something needs to change, but you’re having a hard time letting go.": "你知道有些事情需要改变，但很难放手。", "How do you know when it’s time to let go of something in your life?": "你怎么知道是时候放手了呢？", "Listening to your heart. How interoception shapes emotion experience and intuitive decision making": "女孩和男孩友谊中的反复思虑", "A life-changing tool millions of people can’t stop talking about.": "一个数百万人赞不绝口、改变人生的工具。", "Today, Mel will teach you how to recognize what’s weighing you down, trust what your energy and intuition are telling you, and make room for something better.": "今天，梅尔将教你如何识别那些拖累你的事物，信任你的能量和直觉的指引，并为更好的事物腾出空间。", "How to Get Ahead When Everything Feels Uncertain: The New Rules of Work, Confidence, and Success": "在一切感觉不确定时如何脱颖而出：工作、自信与成功的全新规则", "The Greater Good Science Center at the University of California, Berkeley": "加州大学伯克利分校积极心理学中心", "You need this episode because you probably have something in your life right now that’s draining your energy.": "你需要收听这一集，因为此刻你生活中很可能正有一件事在消耗你的精力。", "You’ll learn how to recognize the difference between something worth fighting for and something that’s keeping you stuck, why certain people and situations leave you feeling drained, and how to stop pouring your energy into things that give nothing back.": "你将学会区分值得争取的事物与让你停滞不前的事物，理解为何某些人和情境会让你感到精疲力尽，以及如何停止向那些毫无回报的事物倾注精力。", "Social network changes and life events across the life span: a meta-analysis": "生命周期中社交网络变化与生活事件：一项元分析", ": Effectiveness of physical activity interventions for improving depression, anxiety and distress": ": 运动干预对改善抑郁、焦虑和心理困扰的有效性"};</script>
-<script src="../../assets/i18n-dict.js?v=42"></script>
-<script src="../../assets/i18n.js?v=42"></script>
-<script src="../../assets/signup.js?v=42"></script>
+<script>window.MR_PAGE_DICT={"This Simple Mindset Shift Will Change the Way You See Your Life": "这个简单的思维转变将改变你看待生活的方式", "A life-changing tool millions of people can’t stop talking about.": "一个数百万人赞不绝口、改变人生的工具。", "Listening to your heart. How interoception shapes emotion experience and intuitive decision making": "女孩和男孩友谊中的反复思虑", ": Lingering feelings over daily stresses may impact long-term health": ": 日常压力带来的持续情绪可能影响长期健康", "Today, Mel will teach you how to recognize what’s weighing you down, trust what your energy and intuition are telling you, and make room for something better.": "今天，梅尔将教你如何识别那些拖累你的事物，信任你的能量和直觉的指引，并为更好的事物腾出空间。", "You’ll learn how to recognize the difference between something worth fighting for and something that’s keeping you stuck, why certain people and situations leave you feeling drained, and how to stop pouring your energy into things that give nothing back.": "你将学会区分值得争取的事物与让你停滞不前的事物，理解为何某些人和情境会让你感到精疲力尽，以及如何停止向那些毫无回报的事物倾注精力。", "And you’ll discover why letting go of something can be the beginning of an entirely new chapter in your life.": "你还将发现，放手某件事，可能是开启全新人生篇章的开始。", "How to Get Ahead When Everything Feels Uncertain: The New Rules of Work, Confidence, and Success": "在一切感觉不确定时如何脱颖而出：工作、自信与成功的全新规则", ": Effectiveness of physical activity interventions for improving depression, anxiety and distress": ": 运动干预对改善抑郁、焦虑和心理困扰的有效性", "Social network changes and life events across the life span: a meta-analysis": "生命周期中社交网络变化与生活事件：一项元分析", "The Greater Good Science Center at the University of California, Berkeley": "加州大学伯克利分校积极心理学中心", "You know something needs to change, but you’re having a hard time letting go.": "你知道有些事情需要改变，但很难放手。", "How do you know when it’s time to let go of something in your life?": "你怎么知道是时候放手了呢？", "The Most Eye-Opening Conversation on Marriage & Love You Will Ever Hear (From #1 Divorce Lawyer)": "关于婚姻与爱情最令人震撼的对话（来自#1离婚律师）", "You need this episode because you probably have something in your life right now that’s draining your energy.": "你需要收听这一集，因为此刻你生活中很可能正有一件事在消耗你的精力。"};</script>
+<script src="../../assets/i18n-dict.js?v=43"></script>
+<script src="../../assets/i18n.js?v=43"></script>
+<script src="../../assets/signup.js?v=43"></script>
 </body>
 
 </html>
