@@ -1,6 +1,11 @@
 /* Shared EN/中文 switch for the Mel Robbins static clone. */
 (function () {
   var DICT = window.MR_I18N_DICT || {};
+  // Page-scoped long-text translations are inlined per page as MR_PAGE_DICT
+  // (keeps the shared i18n-dict.js small). Merge them over the global dict.
+  if (window.MR_PAGE_DICT) {
+    DICT = Object.assign({}, DICT, window.MR_PAGE_DICT);
+  }
   var EXISTING = {};
   (window.MR_EXISTING_PATHS || []).forEach(function (p) { EXISTING[p] = 1; });
   var origText = new WeakMap();
