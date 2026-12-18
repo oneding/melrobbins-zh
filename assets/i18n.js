@@ -104,14 +104,45 @@
     } else {
       document.title = window.__mrOrigTitle;
     }
-    // transcript blocks: show the matching language version, hide the other
+    // transcript blocks: show the matching language version, hide the other.
+    // Keep the reader on the SAME transcript line across EN/ZH switches:
+    // remember the line at the top of the visible body's viewport and the
+    // pixel offset inside that line, then restore it in the other language.
     var trBlocks = document.querySelectorAll('[data-mr-transcript]');
+    var trSync = [];
+    for (var si = 0; si < trBlocks.length; si++) {
+      var bodies = trBlocks[si].querySelectorAll('.mr-tr-body');
+      var from = null, to = null;
+      for (var bi = 0; bi < bodies.length; bi++) {
+        var bl = bodies[bi].getAttribute('data-mr-lang');
+        if (bl === lang) to = bodies[bi];
+        else if (bodies[bi].style.display !== 'none') from = bodies[bi];
+      }
+      if (from && to && from !== to) {
+        var fl = from.querySelectorAll('.mr-tr-line');
+        var idx = 0, lineTop = 0;
+        var fTop = from.getBoundingClientRect().top;
+        for (var li = 0; li < fl.length; li++) {
+          var y = fl[li].getBoundingClientRect().top - fTop + from.scrollTop;
+          if (y <= from.scrollTop + 4) { idx = li; lineTop = y; } else break;
+        }
+        trSync.push({ to: to, idx: idx, delta: from.scrollTop - lineTop });
+      }
+    }
     for (var ti = 0; ti < trBlocks.length; ti++) {
       var parts = trBlocks[ti].querySelectorAll('[data-mr-lang]');
       for (var pi = 0; pi < parts.length; pi++) {
         var partLang = parts[pi].getAttribute('data-mr-lang');
         parts[pi].style.display = (partLang === lang) ? '' : 'none';
       }
+    }
+    for (var sj = 0; sj < trSync.length; sj++) {
+      var s = trSync[sj];
+      var lines = s.to.querySelectorAll('.mr-tr-line');
+      var target = lines[Math.min(s.idx, lines.length - 1)];
+      if (!target) continue;
+      var tTop = target.getBoundingClientRect().top - s.to.getBoundingClientRect().top + s.to.scrollTop;
+      s.to.scrollTop = Math.max(0, tTop + s.delta);
     }
     try { localStorage.setItem('mr_lang', lang); } catch (e) {}
     var btns = document.querySelectorAll('#mr-lang-switch button');
