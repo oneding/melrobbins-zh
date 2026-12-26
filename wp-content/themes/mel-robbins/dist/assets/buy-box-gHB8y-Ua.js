@@ -1,0 +1,1 @@
+class l{constructor(e){const t=e.querySelector("select"),o=e.querySelectorAll("[data-buy-box-panel]"),c=()=>{o.forEach((s,n)=>{s.hidden=n!==t.selectedIndex})};t.addEventListener("change",c),c()}}export{l as default};
